@@ -1,9 +1,9 @@
 package com.webapp.bankingportal.service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -30,18 +30,19 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
-@Autowired
+
     private final AccountRepository accountRepository;
-    @Autowired
     private final PasswordEncoder passwordEncoder;
-    @Autowired
     private final TransactionRepository transactionRepository;
+
+    private static final BigDecimal MAX_TRANSACTION_AMOUNT = new BigDecimal("100000");
+    private static final BigDecimal HUNDRED = new BigDecimal("100");
 
     @Override
     public Account createAccount(User user) {
         val account = new Account();
         account.setAccountNumber(generateUniqueAccountNumber());
-        account.setBalance(0.0);
+        account.setBalance(BigDecimal.ZERO);
         account.setUser(user);
         return accountRepository.save(account);
     }
@@ -142,30 +143,28 @@ public class AccountServiceImpl implements AccountService {
         accountRepository.save(account);
     }
 
-    private void validateAmount(double amount) {
-        if (amount <= 0) {
+    private void validateAmount(BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException(ApiMessages.AMOUNT_NEGATIVE_ERROR.getMessage());
         }
 
-        if (amount % 100 != 0) {
+        if (amount.remainder(HUNDRED).compareTo(BigDecimal.ZERO) != 0) {
             throw new InvalidAmountException(ApiMessages.AMOUNT_NOT_MULTIPLE_OF_100_ERROR.getMessage());
         }
 
-        if (amount > 100000) {
+        if (amount.compareTo(MAX_TRANSACTION_AMOUNT) > 0) {
             throw new InvalidAmountException(ApiMessages.AMOUNT_EXCEED_100_000_ERROR.getMessage());
         }
     }
 
     @Transactional
     @Override
-    public void cashDeposit(String accountNumber, String pin, double amount) {
+    public void cashDeposit(String accountNumber, String pin, BigDecimal amount) {
         validatePin(accountNumber, pin);
         validateAmount(amount);
 
         val account = accountRepository.findByAccountNumber(accountNumber);
-        val currentBalance = account.getBalance();
-        val newBalance = currentBalance + amount;
-        account.setBalance(newBalance);
+        account.setBalance(account.getBalance().add(amount));
         accountRepository.save(account);
 
         val transaction = new Transaction();
@@ -178,18 +177,16 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional
     @Override
-    public void cashWithdrawal(String accountNumber, String pin, double amount) {
+    public void cashWithdrawal(String accountNumber, String pin, BigDecimal amount) {
         validatePin(accountNumber, pin);
         validateAmount(amount);
 
         val account = accountRepository.findByAccountNumber(accountNumber);
-        val currentBalance = account.getBalance();
-        if (currentBalance < amount) {
+        if (account.getBalance().compareTo(amount) < 0) {
             throw new InsufficientBalanceException(ApiMessages.BALANCE_INSUFFICIENT_ERROR.getMessage());
         }
 
-        val newBalance = currentBalance - amount;
-        account.setBalance(newBalance);
+        account.setBalance(account.getBalance().subtract(amount));
         accountRepository.save(account);
 
         val transaction = new Transaction();
@@ -202,7 +199,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Transactional
     @Override
-    public void fundTransfer(String sourceAccountNumber, String targetAccountNumber, String pin, double amount) {
+    public void fundTransfer(String sourceAccountNumber, String targetAccountNumber, String pin, BigDecimal amount) {
         validatePin(sourceAccountNumber, pin);
         validateAmount(amount);
 
@@ -216,18 +213,14 @@ public class AccountServiceImpl implements AccountService {
         }
 
         val sourceAccount = accountRepository.findByAccountNumber(sourceAccountNumber);
-        val sourceBalance = sourceAccount.getBalance();
-        if (sourceBalance < amount) {
+        if (sourceAccount.getBalance().compareTo(amount) < 0) {
             throw new InsufficientBalanceException(ApiMessages.BALANCE_INSUFFICIENT_ERROR.getMessage());
         }
 
-        val newSourceBalance = sourceBalance - amount;
-        sourceAccount.setBalance(newSourceBalance);
+        sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
         accountRepository.save(sourceAccount);
 
-        val targetBalance = targetAccount.getBalance();
-        val newTargetBalance = targetBalance + amount;
-        targetAccount.setBalance(newTargetBalance);
+        targetAccount.setBalance(targetAccount.getBalance().add(amount));
         accountRepository.save(targetAccount);
 
         val transaction = new Transaction();

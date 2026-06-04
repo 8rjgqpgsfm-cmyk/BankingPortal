@@ -3,6 +3,7 @@ package com.webapp.bankingportal;
 import static org.springframework.security.core.userdetails.User.withUsername;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.regex.Pattern;
@@ -189,7 +190,7 @@ public abstract class BaseTest {
         return userDetails;
     }
 
-    protected HashMap<String, String> createAndLoginUserWithInitialBalance(double amount) throws Exception {
+    protected HashMap<String, String> createAndLoginUserWithInitialBalance(BigDecimal amount) throws Exception {
         val userDetails = createAndLoginUserWithPin();
         val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), amount);
 
@@ -225,7 +226,7 @@ public abstract class BaseTest {
         return accountDetails;
     }
 
-    protected HashMap<String, String> createAccountWithInitialBalance(double amount) {
+    protected HashMap<String, String> createAccountWithInitialBalance(BigDecimal amount) {
         val accountDetails = createAccountWithPin(passwordEncoder, userRepository, accountService);
         accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), amount);
         return accountDetails;

@@ -2,7 +2,6 @@ package com.webapp.bankingportal.controller;
 
 import com.webapp.bankingportal.service.EmailService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,10 +26,9 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
-@Autowired
+
     private final UserService userService;
-@Autowired
-    private EmailService emailService;
+    private final EmailService emailService;
 
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@Valid @RequestBody User user) {

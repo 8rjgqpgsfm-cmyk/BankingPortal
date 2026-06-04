@@ -30,3 +30,10 @@ spring.mail.properties.mail.smtp.starttls.enable=true
 # Geolocation API
 geo.api.url=https://api.findip.net/
 geo.api.key=your-api-key
+
+# CORS Configuration
+cors.allowed-origins=http://localhost:3000
+
+# Actuator - only expose health and info endpoints
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.show-details=when-authorized

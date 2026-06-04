@@ -1,5 +1,12 @@
-FROM openjdk:11-jdk-slim
+FROM eclipse-temurin:17-jre-alpine
+
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
 ARG JAR_FILE=target/*.jar
-COPY ${JAR_FILE} app.jar
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app.jar"]
+COPY ${JAR_FILE} /app/app.jar
+
+RUN chown -R appuser:appgroup /app
+USER appuser
+
+EXPOSE 8180
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]

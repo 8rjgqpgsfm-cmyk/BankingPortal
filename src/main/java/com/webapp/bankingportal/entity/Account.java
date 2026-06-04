@@ -1,5 +1,6 @@
 package com.webapp.bankingportal.entity;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +33,10 @@ public class Account {
     private String accountType = "Savings";
 
     private String accountStatus;
-    private double balance;
+
+    @Column(precision = 19, scale = 4)
+    private BigDecimal balance = BigDecimal.ZERO;
+
     private String branch = "NIT";
     private String ifscCode = "NIT001";
     private String Pin;
