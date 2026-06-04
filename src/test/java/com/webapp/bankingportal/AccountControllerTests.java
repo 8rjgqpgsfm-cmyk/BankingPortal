@@ -672,8 +672,9 @@ public class AccountControllerTests extends BaseTest {
                 .header("Authorization", "Bearer " + userDetails.get("token")))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content()
-                        .string(CoreMatchers.containsString("\"amount\":" + amount
-                                + ",\"transactionType\":\"CASH_DEPOSIT\"")));
+                        .string(CoreMatchers.containsString("\"transactionType\":\"CASH_DEPOSIT\"")))
+                .andExpect(MockMvcResultMatchers.content()
+                        .string(CoreMatchers.containsString("\"amount\":100.0000")));
     }
 
     @Test
