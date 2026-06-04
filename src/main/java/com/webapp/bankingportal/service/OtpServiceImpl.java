@@ -2,7 +2,7 @@ package com.webapp.bankingportal.service;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Random;
+import java.security.SecureRandom;
 import java.util.concurrent.CompletableFuture;
 
 import org.springframework.cache.CacheManager;
@@ -133,9 +133,10 @@ public class OtpServiceImpl implements OtpService {
         return otpAttempts;
     }
 
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
     private String generateNewOTP(String accountNumber) {
-        val random = new Random();
-        val otpValue = 100_000 + random.nextInt(900_000);
+        val otpValue = 100_000 + SECURE_RANDOM.nextInt(900_000);
         val otp = String.valueOf(otpValue);
 
         otpInfoRepository.save(new OtpInfo(accountNumber, otp, LocalDateTime.now()));

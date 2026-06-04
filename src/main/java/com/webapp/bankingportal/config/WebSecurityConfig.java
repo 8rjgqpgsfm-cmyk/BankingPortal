@@ -37,11 +37,12 @@ public class WebSecurityConfig {
             "/api/auth/password-reset/send-otp",
             "/api/auth/password-reset",
             "/api/users/generate-otp",
-            "/api/users/verify-otp",
-            "swagger-ui.html",
-            "/v3/api-docs/**",
-            "/swagger-ui/**",
-            "/actuator/**"
+            "/api/users/verify-otp"
+    };
+
+    private static final String[] ACTUATOR_URLS = {
+            "/actuator/health",
+            "/actuator/info"
     };
 
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
@@ -68,9 +69,17 @@ public class WebSecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
+                .headers(headers -> headers
+                        .contentTypeOptions(contentType -> {})
+                        .frameOptions(frame -> frame.deny())
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .includeSubDomains(true)
+                                .maxAgeInSeconds(31536000))
+                        .cacheControl(cache -> {}))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(PUBLIC_URLS).permitAll()
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(ACTUATOR_URLS).permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(handling -> {
                     handling.authenticationEntryPoint(jwtAuthenticationEntryPoint);
@@ -78,7 +87,6 @@ public class WebSecurityConfig {
                 .sessionManagement(management -> {
                     management.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
                 })
-
                 .logout(logout -> logout
                         .logoutSuccessHandler((request, response, authentication) -> {
                             response.setStatus(HttpServletResponse.SC_OK);

@@ -1,5 +1,7 @@
 package com.webapp.bankingportal;
 
+import java.math.BigDecimal;
+
 import jakarta.validation.ConstraintViolationException;
 import lombok.val;
 
@@ -30,7 +32,7 @@ public class AccountServiceTests extends BaseTest {
         Assertions.assertNotNull(account);
         Assertions.assertNotNull(account.getAccountNumber());
         Assertions.assertEquals(user, account.getUser());
-        Assertions.assertEquals(0.0, account.getBalance());
+        Assertions.assertEquals(0, BigDecimal.ZERO.compareTo(account.getBalance()));
     }
 
     @Test
@@ -215,19 +217,19 @@ public class AccountServiceTests extends BaseTest {
 
     @Test
     public void test_deposit_cash_with_valid_details() {
-        val balance = 1000.0;
+        val balance = new BigDecimal("1000");
         val accountDetails = createAccountWithInitialBalance(balance);
 
         val account = accountRepository
                 .findByAccountNumber(accountDetails.get("accountNumber"));
 
-        Assertions.assertEquals(balance, account.getBalance(), 0.01);
+        Assertions.assertEquals(0, balance.compareTo(account.getBalance()));
     }
 
     @Test
     public void test_deposit_cash_with_invalid_account_number() {
         Assertions.assertThrows(NotFoundException.class, () -> {
-            accountService.cashDeposit(getRandomAccountNumber(), getRandomPin(), 50.0);
+            accountService.cashDeposit(getRandomAccountNumber(), getRandomPin(), new BigDecimal("50"));
         });
     }
 
@@ -236,7 +238,7 @@ public class AccountServiceTests extends BaseTest {
         val accountDetails = createAccountWithPin(passwordEncoder, userRepository, accountService);
 
         Assertions.assertThrows(UnauthorizedException.class, () -> {
-            accountService.cashDeposit(accountDetails.get("accountNumber"), getRandomPin(), 50.0);
+            accountService.cashDeposit(accountDetails.get("accountNumber"), getRandomPin(), new BigDecimal("50"));
         });
     }
 
@@ -246,57 +248,57 @@ public class AccountServiceTests extends BaseTest {
 
         // Negative amount
         Assertions.assertThrows(InvalidAmountException.class, () -> {
-            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), -50.0);
+            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), new BigDecimal("-50"));
         });
 
         // Zero amount
         Assertions.assertThrows(InvalidAmountException.class, () -> {
-            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), 0.0);
+            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), BigDecimal.ZERO);
         });
 
         // Amount not in multiples of 100
         Assertions.assertThrows(InvalidAmountException.class, () -> {
-            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), 50.0);
+            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), new BigDecimal("50"));
         });
 
         // Amount greater than 100,000
         Assertions.assertThrows(InvalidAmountException.class, () -> {
-            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), 100001.0);
+            accountService.cashDeposit(accountDetails.get("accountNumber"), accountDetails.get("pin"), new BigDecimal("100001"));
         });
     }
 
     @Test
     public void test_withdraw_cash_with_valid_details() {
-        val balance = 1000.0;
+        val balance = new BigDecimal("1000");
         val accountDetails = createAccountWithInitialBalance(balance);
 
-        val withdrawalAmount = 500.0;
+        val withdrawalAmount = new BigDecimal("500");
         accountService.cashWithdrawal(accountDetails.get("accountNumber"), accountDetails.get("pin"), withdrawalAmount);
 
         val account = accountRepository
                 .findByAccountNumber(accountDetails.get("accountNumber"));
 
-        Assertions.assertEquals(balance - withdrawalAmount, account.getBalance(), 0.01);
+        Assertions.assertEquals(0, balance.subtract(withdrawalAmount).compareTo(account.getBalance()));
     }
 
     @Test
     public void test_withdraw_insufficient_balance() {
-        val accountDetails = createAccountWithInitialBalance(500.0);
+        val accountDetails = createAccountWithInitialBalance(new BigDecimal("500"));
 
         Assertions.assertThrows(InsufficientBalanceException.class, () -> {
-            accountService.cashWithdrawal(accountDetails.get("accountNumber"), accountDetails.get("pin"), 1000.0);
+            accountService.cashWithdrawal(accountDetails.get("accountNumber"), accountDetails.get("pin"), new BigDecimal("1000"));
         });
     }
 
     @Test
     public void test_transfer_funds_with_valid_accounts() {
-        val sourceAccountBalance = 1000.0;
+        val sourceAccountBalance = new BigDecimal("1000");
         val sourceAccountDetails = createAccountWithInitialBalance(sourceAccountBalance);
 
-        val targetAccountBalance = 500.0;
+        val targetAccountBalance = new BigDecimal("500");
         val targetAccountDetails = createAccountWithInitialBalance(targetAccountBalance);
 
-        val transferAmount = 200;
+        val transferAmount = new BigDecimal("200");
         accountService.fundTransfer(sourceAccountDetails.get("accountNumber"),
                 targetAccountDetails.get("accountNumber"), sourceAccountDetails.get("pin"), transferAmount);
 
@@ -305,30 +307,30 @@ public class AccountServiceTests extends BaseTest {
         val targetAccount = accountRepository
                 .findByAccountNumber(targetAccountDetails.get("accountNumber"));
 
-        Assertions.assertEquals(sourceAccountBalance - transferAmount, sourceAccount.getBalance(), 0.01);
+        Assertions.assertEquals(0, sourceAccountBalance.subtract(transferAmount).compareTo(sourceAccount.getBalance()));
 
-        Assertions.assertEquals(targetAccountBalance + transferAmount, targetAccount.getBalance(), 0.01);
+        Assertions.assertEquals(0, targetAccountBalance.add(transferAmount).compareTo(targetAccount.getBalance()));
     }
 
     @Test
     public void test_transfer_non_existent_target_account() {
-        val accountDetails = createAccountWithInitialBalance(500.0);
+        val accountDetails = createAccountWithInitialBalance(new BigDecimal("500"));
 
         Assertions.assertThrows(NotFoundException.class, () -> {
             accountService.fundTransfer(accountDetails.get("accountNumber"), getRandomAccountNumber(),
-                    accountDetails.get("pin"), 1000.0);
+                    accountDetails.get("pin"), new BigDecimal("1000"));
         });
     }
 
     @Test
     public void test_transfer_funds_insufficient_balance() {
-        val sourceAccountDetails = createAccountWithInitialBalance(500.0);
+        val sourceAccountDetails = createAccountWithInitialBalance(new BigDecimal("500"));
 
         val targetAccountDetails = createAccount();
 
         Assertions.assertThrows(InsufficientBalanceException.class, () -> {
             accountService.fundTransfer(sourceAccountDetails.get("accountNumber"),
-                    targetAccountDetails.get("accountNumber"), sourceAccountDetails.get("pin"), 1000.0);
+                    targetAccountDetails.get("accountNumber"), sourceAccountDetails.get("pin"), new BigDecimal("1000"));
         });
     }
 

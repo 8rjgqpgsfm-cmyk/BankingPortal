@@ -1,4 +1,5 @@
 package com.webapp.bankingportal;
+import java.math.BigDecimal;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.jupiter.api.Test;
@@ -297,14 +298,14 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_deposit_with_valid_data() throws Exception {
-        createAndLoginUserWithInitialBalance(100.0);
+        createAndLoginUserWithInitialBalance(new BigDecimal("100"));
     }
 
     @Test
     public void test_deposit_with_invalid_pin() throws Exception {
         val userDetails = createAndLoginUserWithPin();
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), getRandomPin(), 100.0);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), getRandomPin(), new BigDecimal("100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/deposit")
@@ -320,7 +321,7 @@ public class AccountControllerTests extends BaseTest {
     public void test_deposit_with_negative_amount() throws Exception {
         val userDetails = createAndLoginUserWithPin();
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), -100.0);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), new BigDecimal("-100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/deposit")
@@ -336,7 +337,7 @@ public class AccountControllerTests extends BaseTest {
     public void test_deposit_with_excessively_large_amount() throws Exception {
         val userDetails = createAndLoginUserWithPin();
         val amountRequest = new AmountRequest(userDetails.get("accountNumber"),
-                userDetails.get("pin"), 1000000.0);
+                userDetails.get("pin"), new BigDecimal("1000000"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/deposit")
@@ -352,7 +353,7 @@ public class AccountControllerTests extends BaseTest {
     public void test_deposit_with_missing_pin() throws Exception {
         val userDetails = createAndLoginUserWithPin();
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), null, 100.0);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), null, new BigDecimal("100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/deposit")
@@ -366,7 +367,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_deposit_with_unauthorized_access() throws Exception {
-        val amountRequest = new AmountRequest(getRandomAccountNumber(), getRandomPin(), 100.0);
+        val amountRequest = new AmountRequest(getRandomAccountNumber(), getRandomPin(), new BigDecimal("100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/deposit")
@@ -377,7 +378,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_withdraw_with_valid_pin_and_amount() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), amount);
@@ -396,7 +397,7 @@ public class AccountControllerTests extends BaseTest {
     public void test_withdraw_with_invalid_pin() throws Exception {
         val userDetails = createAndLoginUserWithPin();
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), getRandomPin(), 100.0);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), getRandomPin(), new BigDecimal("100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/withdraw")
@@ -412,7 +413,7 @@ public class AccountControllerTests extends BaseTest {
     public void test_withdraw_with_negative_amount() throws Exception {
         val userDetails = createAndLoginUserWithPin();
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), -100.0);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), new BigDecimal("-100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/withdraw")
@@ -428,7 +429,7 @@ public class AccountControllerTests extends BaseTest {
     public void test_withdraw_with_zero_amount() throws Exception {
         val userDetails = createAndLoginUserWithPin();
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), 0.0);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), BigDecimal.ZERO);
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/withdraw")
@@ -442,10 +443,10 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_withdraw_with_insufficient_funds() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), amount * 2);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), userDetails.get("pin"), amount.multiply(BigDecimal.valueOf(2)));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/withdraw")
@@ -461,7 +462,7 @@ public class AccountControllerTests extends BaseTest {
     public void test_withdraw_with_missing_pin() throws Exception {
         val userDetails = createAndLoginUserWithPin();
 
-        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), null, 100.0);
+        val amountRequest = new AmountRequest(userDetails.get("accountNumber"), null, new BigDecimal("100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/withdraw")
@@ -475,7 +476,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_withdraw_with_unauthorized_access() throws Exception {
-        val amountRequest = new AmountRequest(getRandomAccountNumber(), getRandomPin(), 100.0);
+        val amountRequest = new AmountRequest(getRandomAccountNumber(), getRandomPin(), new BigDecimal("100"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/withdraw")
@@ -486,7 +487,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_valid_data() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
@@ -504,7 +505,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_to_the_same_account() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
@@ -522,7 +523,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_invalid_source_account_pin() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
@@ -540,7 +541,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_invalid_target_account() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"), getRandomAccountNumber(),
@@ -558,11 +559,11 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_insufficient_funds() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
-                createAndLoginUser().get("accountNumber"), amount * 2, userDetails.get("pin"));
+                createAndLoginUser().get("accountNumber"), amount.multiply(BigDecimal.valueOf(2)), userDetails.get("pin"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/fund-transfer")
@@ -576,11 +577,11 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_negative_amount() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
-                createAndLoginUser().get("accountNumber"), -amount, userDetails.get("pin"));
+                createAndLoginUser().get("accountNumber"), amount.negate(), userDetails.get("pin"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/fund-transfer")
@@ -594,11 +595,11 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_zero_amount() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
-                createAndLoginUser().get("accountNumber"), 0.0, userDetails.get("pin"));
+                createAndLoginUser().get("accountNumber"), BigDecimal.ZERO, userDetails.get("pin"));
 
         mockMvc.perform(MockMvcRequestBuilders
                 .post("/api/account/fund-transfer")
@@ -612,7 +613,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_missing_source_account_pin() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
@@ -630,7 +631,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_with_missing_target_account() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"), null,
@@ -648,7 +649,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_fund_transfer_unauthorized_access() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         val fundTransferRequest = new FundTransferRequest(userDetails.get("accountNumber"),
@@ -663,7 +664,7 @@ public class AccountControllerTests extends BaseTest {
 
     @Test
     public void test_transactions_with_authorized_access() throws Exception {
-        val amount = 100.0;
+        val amount = new BigDecimal("100");
         val userDetails = createAndLoginUserWithInitialBalance(amount);
 
         mockMvc.perform(MockMvcRequestBuilders
@@ -671,8 +672,9 @@ public class AccountControllerTests extends BaseTest {
                 .header("Authorization", "Bearer " + userDetails.get("token")))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content()
-                        .string(CoreMatchers.containsString("\"amount\":" + amount
-                                + ",\"transactionType\":\"CASH_DEPOSIT\"")));
+                        .string(CoreMatchers.containsString("\"transactionType\":\"CASH_DEPOSIT\"")))
+                .andExpect(MockMvcResultMatchers.content()
+                        .string(CoreMatchers.containsString("\"amount\":100.0000")));
     }
 
     @Test

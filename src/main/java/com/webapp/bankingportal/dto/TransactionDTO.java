@@ -1,5 +1,6 @@
 package com.webapp.bankingportal.dto;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.webapp.bankingportal.entity.Transaction;
@@ -16,7 +17,7 @@ import lombok.val;
 public class TransactionDTO {
 
     private Long id;
-    private double amount;
+    private BigDecimal amount;
     private TransactionType transactionType;
     private Date transactionDate;
     private String sourceAccountNumber;
