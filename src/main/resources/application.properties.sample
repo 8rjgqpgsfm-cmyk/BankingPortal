@@ -30,3 +30,6 @@ spring.mail.properties.mail.smtp.starttls.enable=true
 # Geolocation API
 geo.api.url=https://api.findip.net/
 geo.api.key=your-api-key
+
+# Virtual Threads (Java 21+)
+spring.threads.virtual.enabled=true

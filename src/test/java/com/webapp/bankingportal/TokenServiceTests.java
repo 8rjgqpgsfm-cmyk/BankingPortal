@@ -1,6 +1,9 @@
 package com.webapp.bankingportal;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
+
+import javax.crypto.SecretKey;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -12,7 +15,7 @@ import com.webapp.bankingportal.repository.TokenRepository;
 import com.webapp.bankingportal.util.ApiMessages;
 
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 
 import lombok.val;
 
@@ -100,8 +103,8 @@ public class TokenServiceTests extends BaseTest {
 
     @Test
     public void test_get_username_from_token_with_unsigned_token() {
-        val token = Jwts.builder().setSubject(getRandomAccountNumber())
-                .setIssuedAt(new Date()).compact();
+        val token = Jwts.builder().subject(getRandomAccountNumber())
+                .issuedAt(new Date()).compact();
 
         Assertions.assertThrows(InvalidTokenException.class,
                 () -> tokenService.getUsernameFromToken(token),
@@ -119,9 +122,11 @@ public class TokenServiceTests extends BaseTest {
 
     @Test
     public void test_get_username_from_token_with_invalid_signature() {
-        val token = Jwts.builder().setSubject(getRandomAccountNumber())
-                .setIssuedAt(new Date())
-                .signWith(SignatureAlgorithm.HS256, "invalid")
+        SecretKey differentKey = Keys.hmacShaKeyFor(
+                "a-completely-different-secret-key-for-testing!!".getBytes(StandardCharsets.UTF_8));
+        val token = Jwts.builder().subject(getRandomAccountNumber())
+                .issuedAt(new Date())
+                .signWith(differentKey, Jwts.SIG.HS256)
                 .compact();
 
         Assertions.assertThrows(InvalidTokenException.class,
